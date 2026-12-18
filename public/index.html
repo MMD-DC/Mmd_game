@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>Open World Online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game"></div>
+  <div id="hud">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> OPEN WORLD <small>ONLINE</small></div>
+      <div class="top-actions">
+        <div class="pill" id="roomLabel">آفلاین</div>
+        <button id="mapToggle" class="iconbtn" aria-label="نقشه">⌖</button>
+        <button id="settingsToggle" class="iconbtn" aria-label="تنظیمات">⚙</button>
+      </div>
+    </div>
+    <div id="coords">X: 0 · Y: 0 · Z: 0</div>
+    <div id="miniMap"><canvas id="mapCanvas" width="220" height="220"></canvas><div class="mapCaption">مینی‌مپ · دوستان</div></div>
+    <div id="status">برای شروع، وسیله نقلیه را انتخاب کن.</div>
+    <div id="vehicleMenu" class="panel">
+      <div class="panel-kicker">انتخاب وسیله</div>
+      <h1>جهان آزاد منتظر توست</h1>
+      <p>با ماشین در شهر رانندگی کن یا با جت از بالای جزیره پرواز کن.</p>
+      <div class="vehicleChoices">
+        <button class="vehicleCard" data-vehicle="car"><span class="vehicleEmoji">🏎️</span><b>GT-R R35</b><small>رانندگی شهری</small></button>
+        <button class="vehicleCard" data-vehicle="jet"><span class="vehicleEmoji">✈️</span><b>STEALTH JET</b><small>پرواز آزاد</small></button>
+      </div>
+      <button id="continueBtn" class="primary" disabled>ورود به جهان</button>
+    </div>
+    <div id="settingsPanel" class="panel hidden">
+      <div class="panelHead"><b>تنظیمات جهان</b><button class="closeBtn" id="settingsClose">×</button></div>
+      <label>زمان روز <select id="timeSelect"><option value="day">روز</option><option value="sunset">غروب</option><option value="night">شب</option></select></label>
+      <label>آب‌وهوا <select id="weatherSelect"><option value="clear">صاف</option><option value="cloud">ابری</option><option value="rain">بارانی</option><option value="snow">برفی</option><option value="fog">مه</option></select></label>
+      <label>کیفیت گرافیک <select id="qualitySelect"><option value="low">کم</option><option value="medium" selected>متوسط</option><option value="high">زیاد</option></select></label>
+      <label class="checkrow"><input id="coordsToggle" type="checkbox" checked> نمایش مختصات</label>
+      <label class="checkrow"><input id="mapSettingToggle" type="checkbox" checked> نمایش مینی‌مپ</label>
+      <div class="musicrow"><button id="musicToggle">♫ پخش موسیقی محیطی</button><label class="upload">افزودن آهنگ خودم<input id="musicUpload" type="file" accept="audio/*"></label></div>
+      <div class="smallnote">موسیقی‌های آماده در این نسخه ملودی‌های تولیدشده داخل مرورگر هستند.</div>
+    </div>
+    <div id="onlinePanel" class="panel hidden">
+      <div class="panelHead"><b>بازی آنلاین</b><button class="closeBtn" id="onlineClose">×</button></div>
+      <label>نام بازیکن <input id="playerName" maxlength="16" value="Player"></label>
+      <label>نوع بازی <select id="roomType"><option value="private">اتاق خصوصی</option><option value="public">سرور عمومی</option></select></label>
+      <label id="roomCodeWrap">کد اتاق <input id="roomCode" maxlength="24" placeholder="مثلاً FRIENDS01"></label>
+      <button id="joinOnline" class="primary">اتصال آنلاین</button>
+      <div id="onlineMessage" class="smallnote">برای بازی آنلاین، سرور باید روی اینترنت میزبانی شده باشد.</div>
+      <button id="copyInvite" class="secondary" disabled>کپی لینک دعوت</button>
+    </div>
+    <div class="bottomActions">
+      <button id="onlineToggle" class="roundAction">دوستان آنلاین</button>
+      <div id="touchControls">
+        <div id="joystick"><div id="stick"></div></div>
+        <div class="pedals"><button id="brake">ترمز</button><button id="throttle">گاز</button><button id="boost">↑</button></div>
+      </div>
+    </div>
+    <div id="desktopHelp">WASD حرکت · Space ترمز · Shift شتاب · Q/E ارتفاع جت</div>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="game.js"></script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
+</body>
+</html>
