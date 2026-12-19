@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="theme-color" content="#07111d">
+  <meta name="description" content="بازی سه‌بعدی جهان‌باز رانندگی و پرواز">
+  <title>Open World Online</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+  <script type="module" src="/game.js"></script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <header class="topbar">
+    <div class="brand">OPEN WORLD <span id="connectionDot" class="dot offline"></span></div>
+    <div class="top-actions">
+      <span class="pill" id="walletTop">۰ سکه</span>
+      <button class="iconbtn" id="missionsToggle" aria-label="ماموریت‌ها">★</button>
+      <button class="iconbtn" id="shopToggle" aria-label="فروشگاه">▣</button>
+      <button class="iconbtn" id="customToggle" aria-label="شخصی‌سازی">♙</button>
+      <button class="iconbtn" id="onlineToggle" aria-label="آنلاین">◎</button>
+      <button class="iconbtn" id="settingsToggle" aria-label="تنظیمات">⚙</button>
+    </div>
+  </header>
+
+  <div id="coords">X: 0 · Y: 0 · Z: 0</div>
+  <div id="miniMap"><canvas id="mapCanvas" width="180" height="180"></canvas><div class="mapCaption">نقشه جهان</div></div>
+  <div id="status">برای شروع، وسیله نقلیه را انتخاب کن</div>
+  <div id="speedPanel"><b id="speedValue">۰</b><small>km/h</small><span id="gearValue">N</span></div>
+
+  <section id="vehicleMenu" class="panel start-panel">
+    <div class="panel-kicker">OPEN WORLD EXPERIENCE</div>
+    <h1>جهان آزاد در انتظار توست</h1>
+    <p>وسیله نقلیه را انتخاب کن. پیشرفت بازی به‌صورت خودکار روی همین دستگاه ذخیره می‌شود.</p>
+    <div class="vehicleChoices">
+      <button class="vehicleCard selected" data-vehicle="car"><span class="vehicleEmoji">🚗</span><b>Nissan GT‑R</b><small>رانندگی آزاد</small></button>
+      <button class="vehicleCard" data-vehicle="jet"><span class="vehicleEmoji">✈️</span><b>جت جنگنده</b><small>پرواز آزاد</small></button>
+    </div>
+    <button class="primary" id="continueBtn">ورود به بازی</button>
+    <div class="smallnote">این نسخه یک نمونه اولیه قابل‌بازی است؛ نقشه و سیستم‌ها به‌تدریج قابل توسعه‌اند.</div>
+  </section>
+
+  <section id="settingsPanel" class="panel hidden">
+    <div class="panelHead"><h2>تنظیمات</h2><button class="closeBtn" data-close="settingsPanel">×</button></div>
+    <label>کیفیت گرافیک <select id="qualitySelect"><option value="low">کم</option><option value="medium" selected>متوسط</option><option value="high">زیاد</option></select></label>
+    <label>زمان روز <input id="timeSelect" type="range" min="0" max="24" step="0.25" value="14"></label>
+    <label>فصل <select id="seasonSelect"><option value="spring">بهار</option><option value="summer" selected>تابستان</option><option value="autumn">پاییز</option><option value="winter">زمستان</option></select></label>
+    <label>آب‌وهوا <select id="weatherSelect"><option value="clear">صاف</option><option value="cloudy">ابری</option><option value="rain">بارانی</option><option value="snow">برفی</option><option value="fog">مه</option></select></label>
+    <label class="checkrow"><input id="coordsToggle" type="checkbox" checked> نمایش مختصات</label>
+    <label class="checkrow"><input id="mapToggleSetting" type="checkbox" checked> نمایش نقشه کوچک</label>
+    <label>گیربکس <select id="transmissionSelect"><option value="auto" selected>اتوماتیک</option><option value="manual">دنده‌ای</option></select></label>
+    <div class="musicrow"><button id="gameMusicToggle">پخش موسیقی بازی</button><button id="userMusicToggle">پخش آهنگ شخصی</button></div>
+    <label class="upload">انتخاب آهنگ از گوشی <input id="musicUpload" type="file" accept="audio/*"></label>
+    <div class="smallnote">موسیقی بازی و آهنگ شخصی کنترل مستقل دارند.</div>
+    <button class="secondary" data-close="settingsPanel">بستن</button>
+  </section>
+
+  <section id="onlinePanel" class="panel hidden">
+    <div class="panelHead"><h2>بازی چندنفره</h2><button class="closeBtn" data-close="onlinePanel">×</button></div>
+    <label>نام نمایشی <input id="playerName" maxlength="18" placeholder="Player"></label>
+    <label>نوع اتاق <select id="roomType"><option value="public">عمومی</option><option value="private">خصوصی</option></select></label>
+    <label id="roomCodeWrap" class="hidden">کد اتاق <input id="roomCode" maxlength="28" placeholder="مثلاً CITY123"></label>
+    <button class="primary" id="joinOnline">ورود به اتاق</button>
+    <button class="secondary" id="leaveOnline">قطع اتصال</button>
+    <div id="onlineMessage" class="smallnote">حداکثر ۸ بازیکن در هر اتاق. برای اتصال، سرور باید روی Render اجرا شده باشد.</div>
+    <button class="secondary" id="copyInvite" disabled>کپی لینک دعوت</button>
+  </section>
+
+  <section id="missionsPanel" class="panel hidden">
+    <div class="panelHead"><h2>ماموریت‌ها و پیشرفت</h2><button class="closeBtn" data-close="missionsPanel">×</button></div>
+    <div id="missionList"></div>
+    <div class="smallnote" id="collectibleCount">آیتم‌های مخفی: ۰</div>
+  </section>
+
+  <section id="shopPanel" class="panel hidden">
+    <div class="panelHead"><h2>فروشگاه بازی</h2><button class="closeBtn" data-close="shopPanel">×</button></div>
+    <p>خریدها فقط با سکه‌های داخل بازی انجام می‌شوند.</p>
+    <div id="shopItems" class="shopItems"></div>
+  </section>
+
+  <section id="customPanel" class="panel hidden">
+    <div class="panelHead"><h2>شخصی‌سازی شخصیت</h2><button class="closeBtn" data-close="customPanel">×</button></div>
+    <label>رنگ لباس <input id="shirtColor" type="color" value="#2878bd"></label>
+    <label>رنگ شلوار <input id="pantsColor" type="color" value="#202a3a"></label>
+    <label>رنگ مو <input id="hairColor" type="color" value="#30251f"></label>
+    <label>رنگ خودرو <input id="carColor" type="color" value="#d62839"></label>
+    <button class="primary" id="saveCustom">ذخیره ظاهر</button>
+  </section>
+
+  <section id="hudEditor" class="panel hidden">
+    <div class="panelHead"><h2>ویرایش کنترل‌ها</h2><button class="closeBtn" data-close="hudEditor">×</button></div>
+    <p>کنترل‌ها را روی صفحه بکش و در پایان ذخیره کن.</p>
+    <label class="checkrow"><input id="showJoystick" type="checkbox" checked> نمایش جوی‌استیک</label>
+    <label class="checkrow"><input id="showPedals" type="checkbox" checked> نمایش گاز و ترمز</label>
+    <button class="primary" id="saveHudLayout">تأیید و ذخیره چیدمان</button>
+    <button class="secondary" id="resetHudLayout">بازنشانی چیدمان</button>
+  </section>
+
+  <div class="bottomActions">
+    <div class="leftActions">
+      <button class="roundAction" id="walkToggle">پیاده شدن</button>
+      <button class="roundAction" id="interactButton">ورود به ساختمان</button>
+      <button class="roundAction" id="hudEditToggle">چیدمان کنترل‌ها</button>
+    </div>
+    <div id="touchControls">
+      <div id="joystick" class="control"><div id="stick"></div></div>
+      <div id="pedals" class="pedals control">
+        <button id="brake" class="pedal">ترمز</button>
+        <button id="throttle" class="pedal gas">گاز</button>
+        <button id="boost" class="pedal boost">شتاب</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="manualControls" class="hidden">
+    <button id="clutch">کلاچ</button><button id="gearDown">− دنده</button><button id="gearUp">+ دنده</button>
+  </div>
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
